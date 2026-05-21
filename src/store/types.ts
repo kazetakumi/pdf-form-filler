@@ -1,4 +1,4 @@
-export type ToolMode = 'none' | 'textbox' | 'move' | 'image';
+export type ToolMode = 'select' | 'textbox' | 'move' | 'image';
 
 /** Fields shared by every annotation kind. */
 interface BaseAnnotation {

@@ -48,6 +48,7 @@ export default function PdfViewer() {
   } | null>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
   const imageFileInputRef = useRef<HTMLInputElement>(null);
+  const pdfFileInputRef = useRef<HTMLInputElement>(null);
   const pendingImageRegionRef = useRef<{
     pageIndex: number;
     x: number;
@@ -231,7 +232,7 @@ export default function PdfViewer() {
             setTimeout(() => {
               if (pendingImageRegionRef.current) {
                 pendingImageRegionRef.current = null;
-                dispatch({ type: 'SET_TOOL_MODE', payload: 'none' });
+                dispatch({ type: 'SET_TOOL_MODE', payload: 'select' });
               }
               window.removeEventListener('focus', onWindowFocus);
             }, 200);
@@ -316,13 +317,21 @@ export default function PdfViewer() {
     }
   }
 
+  function handlePdfFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    dispatch({ type: 'SET_PDF', payload: file });
+    zoomToFit();
+    e.target.value = '';
+  }
+
   function handleImageFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     const region = pendingImageRegionRef.current;
     pendingImageRegionRef.current = null; // consume region regardless of outcome
 
     if (!file || !region) {
-      dispatch({ type: 'SET_TOOL_MODE', payload: 'none' });
+      dispatch({ type: 'SET_TOOL_MODE', payload: 'select' });
       e.target.value = '';
       return;
     }
@@ -345,7 +354,7 @@ export default function PdfViewer() {
           aspectRatio: region.aspectRatio,
         },
       });
-      dispatch({ type: 'SET_TOOL_MODE', payload: 'none' });
+      dispatch({ type: 'SET_TOOL_MODE', payload: 'select' });
     };
     reader.readAsDataURL(file);
 
@@ -383,8 +392,18 @@ export default function PdfViewer() {
         style={{ display: 'none' }}
         onChange={handleImageFileChange}
       />
+      <input
+        ref={pdfFileInputRef}
+        type="file"
+        accept="application/pdf"
+        style={{ display: 'none' }}
+        onChange={handlePdfFileChange}
+      />
       {!state.currentPdfFile && (
-        <div className={`drop-zone-card${isDragOver ? ' drop-zone-card--active' : ''}`}>
+        <div
+          className={`drop-zone-card${isDragOver ? ' drop-zone-card--active' : ''}`}
+          onClick={() => pdfFileInputRef.current?.click()}
+        >
           <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
             <rect x="8" y="4" width="24" height="32" rx="2" stroke="currentColor" strokeWidth="1.5"/>
             <path d="M22 4v8h8" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" fill="none"/>
@@ -393,7 +412,7 @@ export default function PdfViewer() {
           <p className="drop-zone-title">
             {isDragOver ? 'Drop PDF here' : 'Drag & drop a PDF here'}
           </p>
-          <p className="drop-zone-hint">or use "Open PDF" in the toolbar</p>
+          <p className="drop-zone-hint">or click here, or use "Open PDF" in the toolbar</p>
           <ol className="drop-zone-steps">
             <li><span className="drop-zone-step-num">1</span> Open a PDF</li>
             <li><span className="drop-zone-step-num">2</span> Add annotations</li>

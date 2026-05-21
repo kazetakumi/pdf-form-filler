@@ -17,7 +17,7 @@ export default function Overlay({ pageIndex, pageMeta }: Props) {
     (ann): ann is Annotation => ann.pageIndex === pageIndex
   );
 
-  // Annotations are interactive in 'none' and 'move' modes.
+  // Annotations are interactive in 'select' and 'move' modes.
   // In 'textbox' or 'image' placement modes they remain click-through so PdfViewer can receive events.
   // In preview mode all pointer events are disabled.
   const interactable = state.toolMode !== 'textbox' && state.toolMode !== 'image';

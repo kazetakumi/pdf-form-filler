@@ -312,7 +312,7 @@ export default function AnnotationBox({ annotation, pageMeta, previewMode = fals
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (isEditing) return;
-      if (toolMode !== 'move' && toolMode !== 'none') return;
+      if (toolMode !== 'move' && toolMode !== 'select') return;
       // Don't start a move drag if clicking a resize handle (handles stop propagation)
 
       e.stopPropagation();

@@ -191,7 +191,13 @@ textarea {
   color: var(--c-text-3);
   text-align: center;
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
-  pointer-events: none;
+  cursor: pointer;
+}
+
+.drop-zone-card:hover {
+  border-color: var(--c-accent);
+  background: var(--c-accent-bg);
+  color: var(--c-accent);
 }
 
 .drop-zone-card--active {

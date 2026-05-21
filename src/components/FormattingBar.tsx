@@ -1,4 +1,3 @@
-import React from 'react';
 import { useAnnotationStore } from '../store/AnnotationStore';
 import type { TextAnnotation } from '../store/types';
 

@@ -13,7 +13,7 @@ export default function PrimaryRibbon({ lastSavedAt, onDownload, isExporting }: 
   const { zoomLevel, zoomIn, zoomOut, zoomToFit, previewMode, togglePreviewMode } = useViewState();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Global keyboard handler for undo/redo
+  // Global keyboard handler for undo/redo and Escape (return to select mode)
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       // Skip when user is typing in an input, textarea, or contentEditable
@@ -24,6 +24,15 @@ export default function PrimaryRibbon({ lastSavedAt, onDownload, isExporting }: 
         target.tagName === 'TEXTAREA' ||
         target.isContentEditable
       ) {
+        return;
+      }
+
+      // Escape returns any active placement/move tool back to select mode
+      if (e.key === 'Escape') {
+        if (state.toolMode !== 'select') {
+          e.preventDefault();
+          dispatch({ type: 'SET_TOOL_MODE', payload: 'select' });
+        }
         return;
       }
 
@@ -46,7 +55,7 @@ export default function PrimaryRibbon({ lastSavedAt, onDownload, isExporting }: 
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [dispatch, state.editingAnnotationId]);
+  }, [dispatch, state.editingAnnotationId, state.toolMode]);
 
   function handleOpenPdf() {
     fileInputRef.current?.click();
@@ -63,21 +72,21 @@ export default function PrimaryRibbon({ lastSavedAt, onDownload, isExporting }: 
   function handleTextBoxTool() {
     // Exit preview mode first (if active), then toggle the tool.
     if (previewMode) togglePreviewMode();
-    const next = state.toolMode === 'textbox' ? 'none' : 'textbox';
+    const next = state.toolMode === 'textbox' ? 'select' : 'textbox';
     dispatch({ type: 'SET_TOOL_MODE', payload: next });
   }
 
   function handleMoveTool() {
     // Exit preview mode first (if active), then toggle the tool.
     if (previewMode) togglePreviewMode();
-    const next = state.toolMode === 'move' ? 'none' : 'move';
+    const next = state.toolMode === 'move' ? 'select' : 'move';
     dispatch({ type: 'SET_TOOL_MODE', payload: next });
   }
 
   function handleImageTool() {
     if (previewMode) togglePreviewMode();
     // Toggle: if already active, deactivate. Otherwise activate (picker opens after region is drawn).
-    const next = state.toolMode === 'image' ? 'none' : 'image';
+    const next = state.toolMode === 'image' ? 'select' : 'image';
     dispatch({ type: 'SET_TOOL_MODE', payload: next });
   }
 

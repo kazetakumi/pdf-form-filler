@@ -1,6 +1,6 @@
 # 01 — ToolMode `'select'`: replace null idle state
 
-Status: needs-triage
+Status: closed
 
 ## Parent
 

@@ -9,11 +9,6 @@ import { saveLastUsedStyle, loadLastUsedStyle } from './persistence';
 
 // ── State ────────────────────────────────────────────────────────────────────
 
-export interface PendingImage {
-  dataUrl: string;
-  sourceFileName: string;
-}
-
 interface StoreState {
   currentPdfFile: File | null;
   annotations: Annotation[];
@@ -23,20 +18,17 @@ interface StoreState {
   editingAnnotationId: string | null;
   undoStack: Annotation[][];
   redoStack: Annotation[][];
-  /** Set when the user has picked an image file and the Image tool is waiting for drag-placement. */
-  pendingImage: PendingImage | null;
 }
 
 const initialState: StoreState = {
   currentPdfFile: null,
   annotations: [],
   pageMetadata: new Map(),
-  toolMode: 'none',
+  toolMode: 'select',
   selectedAnnotationId: null,
   editingAnnotationId: null,
   undoStack: [],
   redoStack: [],
-  pendingImage: null,
 };
 
 // ── Actions ──────────────────────────────────────────────────────────────────
@@ -51,7 +43,6 @@ type StoreAction =
   | { type: 'RESIZE_ANNOTATION'; payload: { id: string; x: number; y: number; width: number; height: number } }
   | { type: 'SET_PAGE_METADATA'; payload: PageMetadata }
   | { type: 'SET_TOOL_MODE'; payload: ToolMode }
-  | { type: 'SET_PENDING_IMAGE'; payload: PendingImage | null }
   | { type: 'SET_SELECTED_ANNOTATION'; payload: { id: string | null } }
   | { type: 'SET_EDITING_ANNOTATION'; payload: { id: string | null } }
   | { type: 'UNDO' }
@@ -157,12 +148,7 @@ function reducer(state: StoreState, action: StoreAction): StoreState {
       return {
         ...state,
         toolMode: action.payload,
-        // Clear pending image whenever we leave image mode
-        pendingImage: action.payload === 'image' ? state.pendingImage : null,
       };
-
-    case 'SET_PENDING_IMAGE':
-      return { ...state, pendingImage: action.payload };
 
     case 'SET_SELECTED_ANNOTATION':
       return { ...state, selectedAnnotationId: action.payload.id };

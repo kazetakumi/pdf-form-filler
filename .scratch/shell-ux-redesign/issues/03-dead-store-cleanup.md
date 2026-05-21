@@ -1,6 +1,6 @@
 # 03 — Dead store cleanup: remove `pendingImage`
 
-Status: needs-triage
+Status: closed
 
 ## Parent
 

@@ -1,6 +1,6 @@
 # 02 — Clickable drop zone
 
-Status: needs-triage
+Status: closed
 
 ## Parent
 

@@ -54,7 +54,7 @@ export function ViewStateProvider({ children }: { children: React.ReactNode }) {
     setPreviewMode(next);
     // Entering preview mode — deactivate any active tool.
     if (next) {
-      dispatch({ type: 'SET_TOOL_MODE', payload: 'none' });
+      dispatch({ type: 'SET_TOOL_MODE', payload: 'select' });
     }
   }
 
