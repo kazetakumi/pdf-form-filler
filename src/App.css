@@ -1,0 +1,463 @@
+/* ── Design tokens ────────────────────────────────────────────────────────── */
+:root {
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --c-bg:             #F1F5F9;
+  --c-surface:        #FFFFFF;
+  --c-border:         #E2E8F0;
+  --c-border-strong:  #CBD5E1;
+
+  --c-text:           #0F172A;
+  --c-text-2:         #475569;
+  --c-text-3:         #94A3B8;
+
+  --c-accent:         #0D9488;
+  --c-accent-dark:    #0F766E;
+  --c-accent-bg:      #F0FDFA;
+  --c-accent-border:  #5EEAD4;
+
+  --c-danger:         #DC2626;
+  --c-danger-bg:      #FEF2F2;
+  --c-danger-border:  #FECACA;
+  --c-danger-text:    #991B1B;
+}
+
+/* ── Reset ───────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--c-text);
+  background: var(--c-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* ── App shell ───────────────────────────────────────────────────────────── */
+/* flex column so the optional warning banner doesn't break the grid rows   */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* ── Warning banner ──────────────────────────────────────────────────────── */
+.pdf-size-warning {
+  padding: 7px 16px;
+  background: #FFFBEB;
+  color: #92400E;
+  border-bottom: 1px solid #FCD34D;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+}
+
+/* ── Ribbon ──────────────────────────────────────────────────────────────── */
+.ribbon {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 12px;
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-border);
+  min-height: 48px;
+  user-select: none;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.ribbon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--c-text-2);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.ribbon-btn:hover:not(:disabled) {
+  background: var(--c-bg);
+  border-color: var(--c-border-strong);
+  color: var(--c-text);
+}
+
+.ribbon-btn:disabled {
+  opacity: 0.33;
+  cursor: default;
+}
+
+.ribbon-btn--active {
+  background: var(--c-accent-bg);
+  border-color: var(--c-accent-border);
+  color: var(--c-accent);
+  font-weight: 600;
+}
+
+.ribbon-btn--active:hover:not(:disabled) {
+  background: var(--c-accent-bg);
+  border-color: var(--c-accent);
+}
+
+.ribbon-separator {
+  width: 1px;
+  height: 20px;
+  background: var(--c-border);
+  margin: 0 5px;
+  flex-shrink: 0;
+}
+
+/* ── Main area (PDF + Sidebar) ───────────────────────────────────────────── */
+.main-area {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ── PDF area ────────────────────────────────────────────────────────────── */
+.pdf-area {
+  overflow: auto;
+  background: var(--c-bg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.pdf-area--empty {
+  justify-content: center;
+  align-items: center;
+}
+
+.pdf-area--textbox-cursor,
+.pdf-area--textbox-cursor * {
+  cursor: crosshair !important;
+}
+
+/* Empty state */
+.pdf-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.pdf-empty-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--c-text-2);
+  margin-top: 4px;
+}
+
+.pdf-empty-hint {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--c-text-3);
+}
+
+/* Status messages (loading / error) */
+.pdf-status {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #FFFBEB;
+  color: #92400E;
+  border: 1px solid #FCD34D;
+  margin-bottom: 12px;
+  width: 100%;
+  max-width: 800px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pdf-status--error {
+  background: var(--c-danger-bg);
+  color: var(--c-danger-text);
+  border-color: var(--c-danger-border);
+}
+
+/* react-pdf Document wrapper */
+.pdf-area .react-pdf__Document {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-width: 100%;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+/* ── PDF page wrapper ────────────────────────────────────────────────────── */
+.pdf-page-wrapper {
+  position: relative;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.09), 0 8px 24px rgba(0, 0, 0, 0.06);
+  background: var(--c-surface);
+  line-height: 0;
+  border-radius: 2px;
+}
+
+/* ── Full-screen preview overlay ─────────────────────────────────────────── */
+.preview-exit-overlay {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 500;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 7px 12px;
+}
+
+.preview-exit-btn {
+  padding: 5px 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.12s ease;
+  white-space: nowrap;
+}
+
+.preview-exit-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.preview-exit-hint {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  white-space: nowrap;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────────── */
+.sidebar {
+  width: 250px;
+  background: var(--c-surface);
+  border-left: 1px solid var(--c-border);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.18s ease;
+}
+
+.sidebar--collapsed {
+  width: 36px;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 16px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+  border-bottom: 1px solid var(--c-border);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.sidebar--collapsed .sidebar-header {
+  padding: 11px 8px;
+  justify-content: center;
+}
+
+.sidebar-header__label {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-collapse-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--c-border);
+  border-radius: 4px;
+  background: var(--c-bg);
+  color: var(--c-text-3);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+.sidebar-collapse-btn:hover {
+  background: var(--c-border);
+  color: var(--c-text);
+}
+
+.sidebar-empty {
+  padding: 20px 16px;
+  color: var(--c-text-3);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.sidebar-list {
+  list-style: none;
+  flex: 1;
+}
+
+/* ── Sidebar items (2-row stacked layout) ────────────────────────────────── */
+.sidebar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--c-border);
+  border-left: 2px solid transparent;
+  cursor: default;
+  transition: background 0.1s ease;
+}
+
+.sidebar-item:hover {
+  background: #F8FAFC;
+}
+
+.sidebar-item--selected {
+  background: var(--c-accent-bg);
+  border-left-color: var(--c-accent);
+  padding-left: 12px;
+}
+
+.sidebar-item__row1 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sidebar-item__number {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--c-text-3);
+  min-width: 16px;
+  flex-shrink: 0;
+}
+
+.sidebar-item__page {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--c-text-3);
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+  border-radius: 3px;
+  padding: 1px 5px;
+  flex-shrink: 0;
+  letter-spacing: 0.01em;
+  line-height: 1.6;
+}
+
+.sidebar-item__text {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--c-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-item__text--empty {
+  color: var(--c-text-3);
+  font-style: italic;
+}
+
+.sidebar-item__actions {
+  display: flex;
+  gap: 4px;
+  padding-left: 22px;
+}
+
+/* ── Sidebar action buttons ──────────────────────────────────────────────── */
+.sidebar-action-btn {
+  padding: 3px 9px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 4px;
+  cursor: pointer;
+  line-height: 1.5;
+  transition: background 0.1s ease, border-color 0.1s ease;
+}
+
+.sidebar-action-btn--neutral {
+  border: 1px solid var(--c-border-strong);
+  background: var(--c-surface);
+  color: var(--c-text-2);
+}
+
+.sidebar-action-btn--neutral:hover {
+  background: var(--c-bg);
+  color: var(--c-text);
+}
+
+.sidebar-action-btn--accent {
+  border: 1px solid var(--c-accent-border);
+  background: var(--c-accent-bg);
+  color: var(--c-accent);
+}
+
+.sidebar-action-btn--accent:hover {
+  background: #CCFBF1;
+  border-color: var(--c-accent);
+}
+
+.sidebar-action-btn--danger {
+  border: 1px solid var(--c-danger-border);
+  background: var(--c-danger-bg);
+  color: var(--c-danger-text);
+}
+
+.sidebar-action-btn--danger:hover {
+  background: #FEE2E2;
+  border-color: var(--c-danger);
+}

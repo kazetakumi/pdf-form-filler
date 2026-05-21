@@ -1,0 +1,3 @@
+# Built-in PDF fonts only for export
+
+When exporting the filled PDF via pdf-lib, only the 14 standard built-in PDF fonts are supported (Helvetica, Times Roman, Courier and their variants). Custom fonts (Google Fonts, system fonts) are not available. This was chosen over custom font embedding because embedding requires fetching font binary files and passing them to pdf-lib at export time — significant complexity for marginal benefit in a form-filling context. The tradeoff is that the font dropdown in the ribbon is limited to built-in options, but what the user sees on screen exactly matches the exported PDF with no font substitution surprises.
