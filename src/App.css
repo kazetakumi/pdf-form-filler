@@ -54,11 +54,45 @@ textarea {
 }
 
 /* ── App shell ───────────────────────────────────────────────────────────── */
-/* flex column so the optional warning banner doesn't break the grid rows   */
+/* Flex column: optional banners on top, then the CSS grid below             */
 .app {
   display: flex;
   flex-direction: column;
   height: 100%;
+  overflow: hidden;
+}
+
+/* ── App grid ────────────────────────────────────────────────────────────── */
+/*   header   header   header                                                 */
+/*   toolbar  canvas   panel                                                  */
+.app-grid {
+  display: grid;
+  grid-template-areas:
+    "header  header  header"
+    "toolbar canvas  panel";
+  grid-template-rows: 48px 1fr;
+  grid-template-columns: 48px 1fr auto;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Grid area assignments */
+.app-canvas {
+  grid-area: canvas;
+  overflow: auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
 }
 
 /* ── Warning banner ──────────────────────────────────────────────────────── */

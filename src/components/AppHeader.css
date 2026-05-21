@@ -1,0 +1,119 @@
+/* ── App Header ──────────────────────────────────────────────────────────── */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-border);
+  height: 48px;
+  flex-shrink: 0;
+  user-select: none;
+  overflow: hidden;
+  grid-area: header;
+}
+
+.app-header__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.app-header__filename {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 260px;
+}
+
+.app-header__right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.app-header__zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 4px;
+}
+
+.app-header__zoom-level {
+  font-size: 13px;
+  min-width: 38px;
+  text-align: center;
+  color: var(--c-text-2);
+  flex-shrink: 0;
+}
+
+.app-header__separator {
+  width: 1px;
+  height: 20px;
+  background: var(--c-border);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+/* ── Header buttons ──────────────────────────────────────────────────────── */
+.app-header-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--c-text-2);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.app-header-btn:hover:not(:disabled) {
+  background: var(--c-bg);
+  border-color: var(--c-border-strong);
+  color: var(--c-text);
+}
+
+.app-header-btn:disabled {
+  opacity: 0.33;
+  cursor: default;
+}
+
+.app-header-btn--active {
+  background: var(--c-accent-bg);
+  border-color: var(--c-accent-border);
+  color: var(--c-accent);
+  font-weight: 600;
+}
+
+.app-header-btn--active:hover:not(:disabled) {
+  background: var(--c-accent-bg);
+  border-color: var(--c-accent);
+}
+
+/* Primary CTA — filled accent */
+.app-header-btn--primary {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.app-header-btn--primary:hover:not(:disabled) {
+  background: var(--c-accent-dark);
+  border-color: var(--c-accent-dark);
+  color: #ffffff;
+}

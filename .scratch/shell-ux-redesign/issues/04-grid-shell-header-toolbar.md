@@ -1,6 +1,6 @@
 # 04 — Grid shell + AppHeader + VerticalToolbar
 
-Status: needs-triage
+Status: closed
 
 ## Parent
 

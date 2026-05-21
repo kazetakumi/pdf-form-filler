@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import './App.css';
 import { AnnotationStoreProvider, useAnnotationStore } from './store/AnnotationStore';
 import { ViewStateProvider, useViewState } from './store/ViewStateContext';
-import PrimaryRibbon from './components/PrimaryRibbon';
+import AppHeader from './components/AppHeader';
 import FormattingBar from './components/FormattingBar';
-import PreviewBar from './components/PreviewBar';
+import VerticalToolbar from './components/VerticalToolbar';
 import PdfViewer from './components/PdfViewer';
 import Sidebar from './components/Sidebar';
 import { loadDocument, saveDocument, MAX_PDF_BYTES } from './store/persistence';
@@ -13,7 +13,7 @@ import { exportPdf } from './export/pdfExport';
 // Inner component so it has access to the store context.
 function AppInner() {
   const { state, dispatch } = useAnnotationStore();
-  const { previewMode } = useViewState();
+  const { previewMode, zoomLevel, zoomIn, zoomOut, zoomToFit } = useViewState();
   const [pdfTooLarge, setPdfTooLarge] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const [isExporting, setIsExporting] = useState(false);
@@ -114,22 +114,41 @@ function AppInner() {
 
   return (
     <div className="app">
-      {previewMode ? (
-        <PreviewBar onDownload={handleDownload} isExporting={isExporting} currentPdfFile={state.currentPdfFile} />
-      ) : (
-        <PrimaryRibbon lastSavedAt={lastSavedAt} onDownload={handleDownload} isExporting={isExporting} />
-      )}
-      {!previewMode && selectedTextAnnotation && (
-        <FormattingBar annotation={selectedTextAnnotation} />
-      )}
+      {/* Warning banner — outside the grid so it doesn't displace other zones */}
       {!previewMode && pdfTooLarge && (
         <div className="pdf-size-warning">
           PDF exceeds 5 MB — changes won't be saved across page refreshes.
         </div>
       )}
-      <div className="main-area">
-        <PdfViewer />
-        {!previewMode && <Sidebar />}
+
+      {/* Formatting bar — temporary, will be moved to properties panel in issue 05 */}
+      {!previewMode && selectedTextAnnotation && (
+        <FormattingBar annotation={selectedTextAnnotation} />
+      )}
+
+      {/* Main grid shell */}
+      <div className="app-grid">
+        <AppHeader
+          lastSavedAt={lastSavedAt}
+          onDownload={handleDownload}
+          isExporting={isExporting}
+          onZoomIn={zoomIn}
+          onZoomOut={zoomOut}
+          onZoomToFit={zoomToFit}
+          zoomLevel={zoomLevel}
+        />
+
+        <VerticalToolbar />
+
+        {/* PDF canvas area */}
+        <main className="app-canvas">
+          <PdfViewer />
+        </main>
+
+        {/* Right panel — temporary Sidebar */}
+        <aside className="app-panel">
+          {!previewMode && <Sidebar />}
+        </aside>
       </div>
     </div>
   );
