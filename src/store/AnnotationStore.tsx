@@ -20,7 +20,7 @@ interface StoreState {
   redoStack: Annotation[][];
 }
 
-const initialState: StoreState = {
+export const initialState: StoreState = {
   currentPdfFile: null,
   annotations: [],
   pageMetadata: new Map(),
@@ -51,7 +51,7 @@ type StoreAction =
 
 // ── Reducer ──────────────────────────────────────────────────────────────────
 
-function reducer(state: StoreState, action: StoreAction): StoreState {
+export function reducer(state: StoreState, action: StoreAction): StoreState {
   switch (action.type) {
     case 'SET_PDF':
       return {

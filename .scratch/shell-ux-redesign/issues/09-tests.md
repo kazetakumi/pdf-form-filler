@@ -1,6 +1,6 @@
 # 09 — Tests: ToolMode machine, font composer, PropertiesPanel, drop zone
 
-Status: needs-triage
+Status: in-progress
 
 ## Parent
 
