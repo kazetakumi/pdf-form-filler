@@ -77,3 +77,25 @@ export function loadDocument(): PersistedDocument | null {
 export function clearDocument(): void {
   localStorage.removeItem(STORAGE_KEY);
 }
+
+interface LastUsedStyle {
+  fontFamily: string;
+  fontSize: number;
+  color: string;
+}
+
+export function saveLastUsedStyle(style: LastUsedStyle): void {
+  try {
+    localStorage.setItem('pdf-form-filler:last-used-style', JSON.stringify(style));
+  } catch { /* silent */ }
+}
+
+export function loadLastUsedStyle(): LastUsedStyle {
+  try {
+    const raw = localStorage.getItem('pdf-form-filler:last-used-style');
+    if (!raw) return { fontFamily: 'Helvetica', fontSize: 12, color: '#000000' };
+    return JSON.parse(raw) as LastUsedStyle;
+  } catch {
+    return { fontFamily: 'Helvetica', fontSize: 12, color: '#000000' };
+  }
+}

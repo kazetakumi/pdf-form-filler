@@ -265,6 +265,13 @@ export default function AnnotationBox({ annotation, pageMeta, previewMode = fals
         ArrowDown:  { dx: 0,  dy: 1 },
       };
 
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        dispatch({ type: 'DELETE_ANNOTATION', payload: { id: annotation.id } });
+        dispatch({ type: 'SET_SELECTED_ANNOTATION', payload: { id: null } });
+        return;
+      }
+
       const delta = directions[e.key];
       if (!delta) return;
 

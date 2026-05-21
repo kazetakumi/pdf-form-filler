@@ -2,17 +2,21 @@ import { useCallback, useEffect, useState } from 'react';
 import './App.css';
 import { AnnotationStoreProvider, useAnnotationStore } from './store/AnnotationStore';
 import { ViewStateProvider, useViewState } from './store/ViewStateContext';
-import Ribbon from './components/Ribbon';
+import PrimaryRibbon from './components/PrimaryRibbon';
+import FormattingBar from './components/FormattingBar';
+import PreviewBar from './components/PreviewBar';
 import PdfViewer from './components/PdfViewer';
 import Sidebar from './components/Sidebar';
 import { loadDocument, saveDocument, MAX_PDF_BYTES } from './store/persistence';
+import { exportPdf } from './export/pdfExport';
 
 // Inner component so it has access to the store context.
 function AppInner() {
   const { state, dispatch } = useAnnotationStore();
-  const { previewMode, togglePreviewMode } = useViewState();
+  const { previewMode } = useViewState();
   const [pdfTooLarge, setPdfTooLarge] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
 
   const handleSave = useCallback(() => {
     const file = state.currentPdfFile;
@@ -21,6 +25,24 @@ function AppInner() {
       setLastSavedAt(new Date());
     });
   }, [state.currentPdfFile, state.annotations]);
+
+  async function handleDownload() {
+    const file = state.currentPdfFile;
+    if (!file) return;
+    setIsExporting(true);
+    try {
+      const result = await exportPdf(file, state.annotations, state.pageMetadata);
+      const blob = new Blob([result.buffer as ArrayBuffer], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = file.name.replace(/\.pdf$/i, '') + '-filled.pdf';
+      a.click();
+      URL.revokeObjectURL(url);
+    } finally {
+      setIsExporting(false);
+    }
+  }
 
   // On mount: restore any previously persisted document.
   useEffect(() => {
@@ -83,9 +105,23 @@ function AppInner() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleSave, state.editingAnnotationId]);
 
+  const selectedTextAnnotation = (() => {
+    if (!state.selectedAnnotationId) return null;
+    const ann = state.annotations.find((a) => a.id === state.selectedAnnotationId);
+    if (!ann || ann.kind !== 'text') return null;
+    return ann;
+  })();
+
   return (
     <div className="app">
-      {!previewMode && <Ribbon lastSavedAt={lastSavedAt} onSave={handleSave} />}
+      {previewMode ? (
+        <PreviewBar onDownload={handleDownload} isExporting={isExporting} currentPdfFile={state.currentPdfFile} />
+      ) : (
+        <PrimaryRibbon lastSavedAt={lastSavedAt} onDownload={handleDownload} isExporting={isExporting} />
+      )}
+      {!previewMode && selectedTextAnnotation && (
+        <FormattingBar annotation={selectedTextAnnotation} />
+      )}
       {!previewMode && pdfTooLarge && (
         <div className="pdf-size-warning">
           PDF exceeds 5 MB — changes won't be saved across page refreshes.
@@ -95,14 +131,6 @@ function AppInner() {
         <PdfViewer />
         {!previewMode && <Sidebar />}
       </div>
-      {previewMode && (
-        <div className="preview-exit-overlay">
-          <button className="preview-exit-btn" onClick={togglePreviewMode}>
-            ✕ Exit Preview
-          </button>
-          <span className="preview-exit-hint">Press Esc to exit</span>
-        </div>
-      )}
     </div>
   );
 }

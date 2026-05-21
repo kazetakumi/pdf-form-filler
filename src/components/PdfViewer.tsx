@@ -18,6 +18,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 const DEFAULT_ANNOTATION_WIDTH = 150;  // PDF points
 const DEFAULT_ANNOTATION_HEIGHT = 30;  // PDF points
 const DRAG_THRESHOLD = 4;              // pixels before drag is recognised
+const MIN_SIZE_PTS = 10;               // minimum width/height in PDF points for an image region
 
 interface DragState {
   pageIndex: number;
@@ -30,12 +31,13 @@ interface DragState {
 
 export default function PdfViewer() {
   const { state, dispatch } = useAnnotationStore();
-  const { zoomLevel } = useViewState();
+  const { zoomLevel, zoomToFit } = useViewState();
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
   const [numPages, setNumPages] = useState(0);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
   const pageRefsMap = useRef<Map<number, HTMLDivElement>>(new Map());
   const mouseDownRef = useRef<{
     pageIndex: number;
@@ -45,6 +47,15 @@ export default function PdfViewer() {
     pdfY: number;
   } | null>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
+  const imageFileInputRef = useRef<HTMLInputElement>(null);
+  const pendingImageRegionRef = useRef<{
+    pageIndex: number;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    aspectRatio: number;
+  } | null>(null);
 
   // Memoized Document options — prevents react-pdf re-parsing on every render
   const documentOptions = useMemo(
@@ -193,32 +204,40 @@ export default function PdfViewer() {
     const dist = Math.sqrt(dx * dx + dy * dy);
 
     if (state.toolMode === 'image') {
-      // Image tool: only drag-to-place is supported; single-click does nothing.
       if (dist >= DRAG_THRESHOLD && drag?.active) {
         const x = Math.min(drag.startX, drag.currentX);
         const y = Math.min(drag.startY, drag.currentY);
         const width = Math.abs(drag.currentX - drag.startX);
         const height = Math.abs(drag.currentY - drag.startY);
 
-        if (width > 1 && height > 1 && state.pendingImage) {
-          const aspectRatio = width / height;
-          dispatch({
-            type: 'ADD_ANNOTATION',
-            payload: {
-              kind: 'image',
-              id: nanoid(),
-              pageIndex: drag.pageIndex,
-              x,
-              y,
-              width,
-              height,
-              imageDataUrl: state.pendingImage.dataUrl,
-              sourceFileName: state.pendingImage.sourceFileName,
-              aspectRatio,
-            },
-          });
-          // Deactivate the image tool after placement.
-          dispatch({ type: 'SET_TOOL_MODE', payload: 'none' });
+        if (width >= MIN_SIZE_PTS && height >= MIN_SIZE_PTS) {
+          pendingImageRegionRef.current = {
+            pageIndex: drag.pageIndex,
+            x,
+            y,
+            width,
+            height,
+            aspectRatio: width / height,
+          };
+          setDrag(null);
+          imageFileInputRef.current?.click();
+
+          // Cancel detection: when the OS picker closes without a selection, the
+          // window regains focus before onChange fires. We wait 200 ms after focus
+          // to let onChange run first if a file was actually chosen.
+          // NOTE: This heuristic is fragile on some mobile browsers where the
+          // focus event fires unreliably after file picker dismissal.
+          function onWindowFocus() {
+            setTimeout(() => {
+              if (pendingImageRegionRef.current) {
+                pendingImageRegionRef.current = null;
+                dispatch({ type: 'SET_TOOL_MODE', payload: 'none' });
+              }
+              window.removeEventListener('focus', onWindowFocus);
+            }, 200);
+          }
+          window.addEventListener('focus', onWindowFocus);
+          return;
         }
       }
       setDrag(null);
@@ -297,6 +316,42 @@ export default function PdfViewer() {
     }
   }
 
+  function handleImageFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    const region = pendingImageRegionRef.current;
+    pendingImageRegionRef.current = null; // consume region regardless of outcome
+
+    if (!file || !region) {
+      dispatch({ type: 'SET_TOOL_MODE', payload: 'none' });
+      e.target.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result as string;
+      dispatch({
+        type: 'ADD_ANNOTATION',
+        payload: {
+          kind: 'image',
+          id: nanoid(),
+          pageIndex: region.pageIndex,
+          x: region.x,
+          y: region.y,
+          width: region.width,
+          height: region.height,
+          imageDataUrl: dataUrl,
+          sourceFileName: file.name,
+          aspectRatio: region.aspectRatio,
+        },
+      });
+      dispatch({ type: 'SET_TOOL_MODE', payload: 'none' });
+    };
+    reader.readAsDataURL(file);
+
+    e.target.value = '';
+  }
+
   const isPlacementToolActive = state.toolMode === 'textbox' || state.toolMode === 'image';
 
   return (
@@ -307,18 +362,43 @@ export default function PdfViewer() {
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onClick={handleContainerClick}
+      onDragOver={(e) => {
+        e.preventDefault();
+        if (!state.currentPdfFile) setIsDragOver(true);
+      }}
+      onDragLeave={() => setIsDragOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setIsDragOver(false);
+        const file = e.dataTransfer.files[0];
+        if (!file || file.type !== 'application/pdf') return;
+        dispatch({ type: 'SET_PDF', payload: file });
+        zoomToFit();
+      }}
     >
+      <input
+        ref={imageFileInputRef}
+        type="file"
+        accept="image/png,image/jpeg"
+        style={{ display: 'none' }}
+        onChange={handleImageFileChange}
+      />
       {!state.currentPdfFile && (
-        <div className="pdf-empty-state">
-          <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="8" y="4" width="24" height="32" rx="2" stroke="#CBD5E1" strokeWidth="1.5"/>
-            <path d="M24 4v8h8" stroke="#CBD5E1" strokeWidth="1.5" strokeLinejoin="round" fill="none"/>
-            <line x1="13" y1="19" x2="28" y2="19" stroke="#CBD5E1" strokeWidth="1.5" strokeLinecap="round"/>
-            <line x1="13" y1="24" x2="28" y2="24" stroke="#CBD5E1" strokeWidth="1.5" strokeLinecap="round"/>
-            <line x1="13" y1="29" x2="22" y2="29" stroke="#CBD5E1" strokeWidth="1.5" strokeLinecap="round"/>
+        <div className={`drop-zone-card${isDragOver ? ' drop-zone-card--active' : ''}`}>
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="8" y="4" width="24" height="32" rx="2" stroke="currentColor" strokeWidth="1.5"/>
+            <path d="M22 4v8h8" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" fill="none"/>
+            <path d="M20 20v8M16 24l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
-          <p className="pdf-empty-title">No PDF open</p>
-          <p className="pdf-empty-hint">Click "Open PDF" in the toolbar to begin</p>
+          <p className="drop-zone-title">
+            {isDragOver ? 'Drop PDF here' : 'Drag & drop a PDF here'}
+          </p>
+          <p className="drop-zone-hint">or use "Open PDF" in the toolbar</p>
+          <ol className="drop-zone-steps">
+            <li><span className="drop-zone-step-num">1</span> Open a PDF</li>
+            <li><span className="drop-zone-step-num">2</span> Add annotations</li>
+            <li><span className="drop-zone-step-num">3</span> Download filled PDF</li>
+          </ol>
         </div>
       )}
       {isLoading && (

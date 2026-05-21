@@ -5,6 +5,7 @@ import React, {
   type Dispatch,
 } from 'react';
 import type { Annotation, PageMetadata, ToolMode } from './types';
+import { saveLastUsedStyle, loadLastUsedStyle } from './persistence';
 
 // ── State ────────────────────────────────────────────────────────────────────
 
@@ -70,22 +71,39 @@ function reducer(state: StoreState, action: StoreAction): StoreState {
     case 'CLEAR_DOCUMENT':
       return { ...initialState };
 
-    case 'ADD_ANNOTATION':
+    case 'ADD_ANNOTATION': {
+      const annotation =
+        action.payload.kind === 'text'
+          ? { ...action.payload, ...loadLastUsedStyle() }
+          : action.payload;
       return {
         ...state,
-        annotations: [...state.annotations, action.payload],
+        annotations: [...state.annotations, annotation],
         undoStack: [...state.undoStack, state.annotations],
         redoStack: [],
       };
+    }
 
     case 'UPDATE_ANNOTATION': {
+      const { id, changes } = action.payload;
+      const updatedAnnotations = state.annotations.map((ann) =>
+        ann.id === id ? ({ ...ann, ...changes } as Annotation) : ann
+      );
+      const updatedAnn = updatedAnnotations.find((ann) => ann.id === id);
+      if (
+        updatedAnn &&
+        updatedAnn.kind === 'text' &&
+        ('fontFamily' in changes || 'fontSize' in changes || 'color' in changes)
+      ) {
+        saveLastUsedStyle({
+          fontFamily: updatedAnn.fontFamily,
+          fontSize: updatedAnn.fontSize,
+          color: updatedAnn.color,
+        });
+      }
       return {
         ...state,
-        annotations: state.annotations.map((ann) =>
-          ann.id === action.payload.id
-            ? ({ ...ann, ...action.payload.changes } as Annotation)
-            : ann
-        ),
+        annotations: updatedAnnotations,
       };
     }
 
