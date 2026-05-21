@@ -1,6 +1,6 @@
 # 07 — StatusBar: zoom controls + page indicator
 
-Status: needs-triage
+Status: closed
 
 ## Parent
 

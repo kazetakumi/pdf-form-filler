@@ -7,23 +7,17 @@ interface AppHeaderProps {
   lastSavedAt: Date | null;
   onDownload: () => Promise<void>;
   isExporting: boolean;
-  onZoomIn: () => void;
-  onZoomOut: () => void;
-  onZoomToFit: () => void;
-  zoomLevel: number;
+  pdfTooLarge: boolean;
 }
 
 export default function AppHeader({
   lastSavedAt,
   onDownload,
   isExporting,
-  onZoomIn,
-  onZoomOut,
-  onZoomToFit,
-  zoomLevel,
+  pdfTooLarge,
 }: AppHeaderProps) {
   const { state, dispatch } = useAnnotationStore();
-  const { previewMode, togglePreviewMode } = useViewState();
+  const { previewMode, togglePreviewMode, zoomToFit } = useViewState();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Undo/Redo keyboard shortcuts (moved from PrimaryRibbon)
@@ -68,7 +62,7 @@ export default function AppHeader({
     const file = e.target.files?.[0];
     if (!file) return;
     dispatch({ type: 'SET_PDF', payload: file });
-    onZoomToFit();
+    zoomToFit();
     e.target.value = '';
   }
 
@@ -99,42 +93,19 @@ export default function AppHeader({
             {fileName}
           </span>
         )}
+        {/* PDF-too-large warning badge (inline, no layout shift) */}
+        {pdfTooLarge && (
+          <span
+            className="app-header__warn-badge"
+            title="PDF exceeds 5 MB — changes won't be saved across page refreshes."
+          >
+            ⚠ &gt;5 MB
+          </span>
+        )}
       </div>
 
       {/* Right zone */}
       <div className="app-header__right">
-        {hasDoc && (
-          <div className="app-header__zoom">
-            <button
-              className="app-header-btn"
-              onClick={onZoomOut}
-              disabled={zoomLevel <= 0.5}
-              title="Zoom out (−25%)"
-            >
-              −
-            </button>
-            <span className="app-header__zoom-level" title="Current zoom level">
-              {Math.round(zoomLevel * 100)}%
-            </span>
-            <button
-              className="app-header-btn"
-              onClick={onZoomIn}
-              disabled={zoomLevel >= 2.0}
-              title="Zoom in (+25%)"
-            >
-              +
-            </button>
-            <button
-              className="app-header-btn"
-              onClick={onZoomToFit}
-              disabled={zoomLevel === 1.0}
-              title="Zoom to fit width"
-            >
-              Fit
-            </button>
-          </div>
-        )}
-
         <button
           className="app-header-btn"
           onClick={() => dispatch({ type: 'UNDO' })}

@@ -1,0 +1,338 @@
+/* ── Properties Panel ────────────────────────────────────────────────────── */
+.properties-panel {
+  width: 260px;
+  min-width: 260px;
+  max-width: 260px;
+  background: var(--c-surface);
+  border-left: 1px solid var(--c-border);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  height: 100%;
+}
+
+/* ── Panel header ─────────────────────────────────────────────────────────── */
+.properties-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--c-border);
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.properties-panel__title {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+  flex: 1;
+  min-width: 0;
+}
+
+.properties-panel__back-btn {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--c-accent);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  transition: background 0.1s ease;
+}
+
+.properties-panel__back-btn:hover {
+  background: var(--c-accent-bg);
+}
+
+/* ── Panel body ───────────────────────────────────────────────────────────── */
+.properties-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 12px 14px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* ── Property rows ────────────────────────────────────────────────────────── */
+.prop-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 2px 0;
+}
+
+.prop-label {
+  font-size: 12px;
+  color: var(--c-text-2);
+  font-weight: 500;
+  flex-shrink: 0;
+  width: 52px;
+  line-height: 1.3;
+}
+
+.prop-label--clickable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.prop-select {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  padding: 4px 6px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: 5px;
+  background: var(--c-surface);
+  color: var(--c-text);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.1s ease;
+  appearance: auto;
+}
+
+.prop-select:focus {
+  border-color: var(--c-accent);
+}
+
+.prop-number {
+  width: 60px;
+  font-size: 12px;
+  padding: 4px 6px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: 5px;
+  background: var(--c-surface);
+  color: var(--c-text);
+  outline: none;
+  text-align: right;
+  transition: border-color 0.1s ease;
+}
+
+.prop-number:focus {
+  border-color: var(--c-accent);
+}
+
+/* Remove number input spinners in Firefox */
+.prop-number[type='number'] {
+  -moz-appearance: textfield;
+}
+.prop-number[type='number']::-webkit-inner-spin-button,
+.prop-number[type='number']::-webkit-outer-spin-button {
+  opacity: 0.6;
+}
+
+.prop-color {
+  width: 36px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: 5px;
+  cursor: pointer;
+  background: none;
+  flex-shrink: 0;
+}
+
+.prop-checkbox {
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  accent-color: var(--c-accent);
+  flex-shrink: 0;
+}
+
+.prop-value-text {
+  font-size: 12px;
+  color: var(--c-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Toggle button group ──────────────────────────────────────────────────── */
+.prop-toggle-group {
+  display: flex;
+  gap: 2px;
+}
+
+.prop-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--c-border-strong);
+  border-radius: 5px;
+  background: var(--c-surface);
+  color: var(--c-text-2);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  transition: background 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+  flex-shrink: 0;
+}
+
+.prop-toggle-btn:hover {
+  background: var(--c-bg);
+  border-color: var(--c-border-strong);
+  color: var(--c-text);
+}
+
+.prop-toggle-btn--active {
+  background: var(--c-accent-bg);
+  border-color: var(--c-accent-border);
+  color: var(--c-accent);
+}
+
+.prop-toggle-btn--active:hover {
+  background: var(--c-accent-bg);
+  border-color: var(--c-accent);
+}
+
+/* ── Separator ────────────────────────────────────────────────────────────── */
+.prop-separator {
+  height: 1px;
+  background: var(--c-border);
+  margin: 8px 0;
+  flex-shrink: 0;
+}
+
+/* ── Danger button ────────────────────────────────────────────────────────── */
+.prop-danger-btn {
+  display: block;
+  width: 100%;
+  padding: 7px 12px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--c-danger-border);
+  border-radius: 6px;
+  background: var(--c-danger-bg);
+  color: var(--c-danger-text);
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.1s ease, border-color 0.1s ease;
+}
+
+.prop-danger-btn:hover {
+  background: #FEE2E2;
+  border-color: var(--c-danger);
+}
+
+/* ── Empty state ──────────────────────────────────────────────────────────── */
+.properties-panel__empty {
+  padding: 20px 14px;
+  color: var(--c-text-3);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+/* ── Annotation list ──────────────────────────────────────────────────────── */
+.properties-panel__list {
+  list-style: none;
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* ── List items ───────────────────────────────────────────────────────────── */
+.pp-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--c-border);
+  border-left: 2px solid transparent;
+  cursor: default;
+  transition: background 0.1s ease;
+}
+
+.pp-item:hover {
+  background: #F8FAFC;
+}
+
+.pp-item--selected {
+  background: var(--c-accent-bg);
+  border-left-color: var(--c-accent);
+  padding-left: 12px;
+}
+
+.pp-item__row1 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pp-item__number {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--c-text-3);
+  min-width: 14px;
+  flex-shrink: 0;
+}
+
+.pp-item__page {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--c-text-3);
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+  border-radius: 3px;
+  padding: 1px 5px;
+  flex-shrink: 0;
+  letter-spacing: 0.01em;
+  line-height: 1.6;
+}
+
+.pp-item__text {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--c-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.pp-item__text--empty {
+  color: var(--c-text-3);
+  font-style: italic;
+}
+
+.pp-item__actions {
+  display: flex;
+  gap: 4px;
+  padding-left: 20px;
+}
+
+.pp-item__delete-btn {
+  padding: 2px 8px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid var(--c-danger-border);
+  border-radius: 4px;
+  background: var(--c-danger-bg);
+  color: var(--c-danger-text);
+  cursor: pointer;
+  line-height: 1.5;
+  transition: background 0.1s ease, border-color 0.1s ease;
+}
+
+.pp-item__delete-btn:hover {
+  background: #FEE2E2;
+  border-color: var(--c-danger);
+}

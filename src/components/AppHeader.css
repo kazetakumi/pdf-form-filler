@@ -61,6 +61,22 @@
   flex-shrink: 0;
 }
 
+/* ── PDF-too-large warning badge ──────────────────────────────────────────── */
+.app-header__warn-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: #FFFBEB;
+  color: #92400E;
+  border: 1px solid #FCD34D;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: help;
+}
+
 /* ── Header buttons ──────────────────────────────────────────────────────── */
 .app-header-btn {
   display: inline-flex;

@@ -1,0 +1,81 @@
+/* ── Status Bar ───────────────────────────────────────────────────────────── */
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  background: var(--c-surface);
+  border-top: 1px solid var(--c-border);
+  height: 32px;
+  flex-shrink: 0;
+  user-select: none;
+  overflow: hidden;
+  grid-area: statusbar;
+}
+
+.status-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.status-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.status-bar__page-indicator {
+  font-size: 12px;
+  color: var(--c-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.status-bar__zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.status-bar__zoom-level {
+  font-size: 12px;
+  min-width: 36px;
+  text-align: center;
+  color: var(--c-text-2);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Status Bar buttons ───────────────────────────────────────────────────── */
+.status-bar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--c-text-2);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.status-bar-btn:hover:not(:disabled) {
+  background: var(--c-bg);
+  border-color: var(--c-border-strong);
+  color: var(--c-text);
+}
+
+.status-bar-btn:disabled {
+  opacity: 0.33;
+  cursor: default;
+}

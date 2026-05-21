@@ -1,19 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import './App.css';
 import { AnnotationStoreProvider, useAnnotationStore } from './store/AnnotationStore';
-import { ViewStateProvider, useViewState } from './store/ViewStateContext';
+import { ViewStateProvider } from './store/ViewStateContext';
 import AppHeader from './components/AppHeader';
-import FormattingBar from './components/FormattingBar';
 import VerticalToolbar from './components/VerticalToolbar';
 import PdfViewer from './components/PdfViewer';
-import Sidebar from './components/Sidebar';
+import PropertiesPanel from './components/PropertiesPanel';
+import StatusBar from './components/StatusBar';
 import { loadDocument, saveDocument, MAX_PDF_BYTES } from './store/persistence';
 import { exportPdf } from './export/pdfExport';
 
 // Inner component so it has access to the store context.
 function AppInner() {
   const { state, dispatch } = useAnnotationStore();
-  const { previewMode, zoomLevel, zoomIn, zoomOut, zoomToFit } = useViewState();
   const [pdfTooLarge, setPdfTooLarge] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const [isExporting, setIsExporting] = useState(false);
@@ -79,7 +78,7 @@ function AppInner() {
   useEffect(() => {
     if (!state.currentPdfFile) return;
 
-    // Update the "too large" warning banner.
+    // Update the "too large" warning state.
     setPdfTooLarge(state.currentPdfFile.size > MAX_PDF_BYTES);
 
     handleSave();
@@ -105,37 +104,15 @@ function AppInner() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleSave, state.editingAnnotationId]);
 
-  const selectedTextAnnotation = (() => {
-    if (!state.selectedAnnotationId) return null;
-    const ann = state.annotations.find((a) => a.id === state.selectedAnnotationId);
-    if (!ann || ann.kind !== 'text') return null;
-    return ann;
-  })();
-
   return (
     <div className="app">
-      {/* Warning banner — outside the grid so it doesn't displace other zones */}
-      {!previewMode && pdfTooLarge && (
-        <div className="pdf-size-warning">
-          PDF exceeds 5 MB — changes won't be saved across page refreshes.
-        </div>
-      )}
-
-      {/* Formatting bar — temporary, will be moved to properties panel in issue 05 */}
-      {!previewMode && selectedTextAnnotation && (
-        <FormattingBar annotation={selectedTextAnnotation} />
-      )}
-
       {/* Main grid shell */}
       <div className="app-grid">
         <AppHeader
           lastSavedAt={lastSavedAt}
           onDownload={handleDownload}
           isExporting={isExporting}
-          onZoomIn={zoomIn}
-          onZoomOut={zoomOut}
-          onZoomToFit={zoomToFit}
-          zoomLevel={zoomLevel}
+          pdfTooLarge={pdfTooLarge}
         />
 
         <VerticalToolbar />
@@ -145,10 +122,15 @@ function AppInner() {
           <PdfViewer />
         </main>
 
-        {/* Right panel — temporary Sidebar */}
-        <aside className="app-panel">
-          {!previewMode && <Sidebar />}
-        </aside>
+        {/* Right panel — PropertiesPanel (always present, 260px) */}
+        <div className="app-panel">
+          <PropertiesPanel />
+        </div>
+
+        {/* Status bar — bottom row spanning full width */}
+        <div className="app-statusbar">
+          <StatusBar />
+        </div>
       </div>
     </div>
   );

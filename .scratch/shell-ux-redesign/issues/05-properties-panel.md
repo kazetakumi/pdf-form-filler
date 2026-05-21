@@ -1,6 +1,6 @@
 # 05 — PropertiesPanel: annotation list + formatting controls + font redesign + remove Edit modal
 
-Status: needs-triage
+Status: closed
 
 ## Parent
 
