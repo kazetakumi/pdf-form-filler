@@ -1,6 +1,6 @@
 # 06 — Canvas hint system
 
-Status: needs-triage
+Status: closed
 
 ## Parent
 

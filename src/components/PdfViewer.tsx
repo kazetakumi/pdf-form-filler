@@ -38,6 +38,7 @@ export default function PdfViewer() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [showHint, setShowHint] = useState(false);
   const pageRefsMap = useRef<Map<number, HTMLDivElement>>(new Map());
   const mouseDownRef = useRef<{
     pageIndex: number;
@@ -57,6 +58,15 @@ export default function PdfViewer() {
     height: number;
     aspectRatio: number;
   } | null>(null);
+
+  // Show the canvas hint whenever a placement tool becomes active; hide it otherwise
+  useEffect(() => {
+    if (state.toolMode === 'textbox' || state.toolMode === 'image') {
+      setShowHint(true);
+    } else {
+      setShowHint(false);
+    }
+  }, [state.toolMode]);
 
   // Memoized Document options — prevents react-pdf re-parsing on every render
   const documentOptions = useMemo(
@@ -270,6 +280,7 @@ export default function PdfViewer() {
           widthLocked: false,
         },
       });
+      setShowHint(false);
     } else if (drag?.active) {
       // Drag — use the rect defined by start/current; widthLocked: true (user drew the bounds)
       const x = Math.min(drag.startX, drag.currentX);
@@ -300,6 +311,7 @@ export default function PdfViewer() {
             widthLocked: true,
           },
         });
+        setShowHint(false);
       }
     }
 
@@ -354,6 +366,7 @@ export default function PdfViewer() {
           aspectRatio: region.aspectRatio,
         },
       });
+      setShowHint(false);
       dispatch({ type: 'SET_TOOL_MODE', payload: 'select' });
     };
     reader.readAsDataURL(file);
@@ -399,6 +412,13 @@ export default function PdfViewer() {
         style={{ display: 'none' }}
         onChange={handlePdfFileChange}
       />
+      {showHint && state.currentPdfFile && (
+        <div className="canvas-hint" aria-hidden="true">
+          {state.toolMode === 'textbox'
+            ? 'Click to add text · Drag to set width'
+            : 'Drag to place an image'}
+        </div>
+      )}
       {!state.currentPdfFile && (
         <div
           className={`drop-zone-card${isDragOver ? ' drop-zone-card--active' : ''}`}
