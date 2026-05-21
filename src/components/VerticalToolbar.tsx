@@ -88,11 +88,11 @@ export default function VerticalToolbar() {
   return (
     <nav className="vertical-toolbar" aria-label="Tool palette">
       {TOOLS.map(({ mode, label, icon, shortcut }) => {
-        const isActive = state.toolMode === mode;
+        const isActive = state.toolMode === mode && !previewMode;
         return (
           <button
             key={mode}
-            className={`vtoolbar-btn${isActive ? ' vtoolbar-btn--active' : ''}`}
+            className={`vtoolbar-btn${isActive ? ' vtoolbar-btn--active' : ''}${previewMode ? ' vtoolbar-btn--preview-dim' : ''}`}
             onClick={() => handleToolClick(mode)}
             disabled={!hasDoc}
             title={`${label} (${shortcut})`}

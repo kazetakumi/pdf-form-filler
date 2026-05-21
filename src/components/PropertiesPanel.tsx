@@ -1,4 +1,5 @@
 import { useAnnotationStore } from '../store/AnnotationStore';
+import { useViewState } from '../store/ViewStateContext';
 import type { TextAnnotation } from '../store/types';
 import { composePdfFontName, decomposePdfFontName } from '../utils/fontUtils';
 import './PropertiesPanel.css';
@@ -53,6 +54,7 @@ function sortedIndices(
 
 export default function PropertiesPanel() {
   const { state, dispatch } = useAnnotationStore();
+  const { previewMode } = useViewState();
   const { annotations, selectedAnnotationId } = state;
 
   const selectedAnn = selectedAnnotationId
@@ -118,7 +120,8 @@ export default function PropertiesPanel() {
   const sortedIdxs = sortedIndices(annotations);
 
   // ── Formatting view (text annotation selected) ──────────────────────────
-  if (selectedAnn && selectedAnn.kind === 'text') {
+  // In preview mode, always fall through to the read-only list view below.
+  if (!previewMode && selectedAnn && selectedAnn.kind === 'text') {
     const textAnn = selectedAnn;
     const { family, bold, italic } = decomposePdfFontName(textAnn.fontFamily);
 
@@ -279,7 +282,8 @@ export default function PropertiesPanel() {
   }
 
   // ── Image view (image annotation selected) ──────────────────────────────
-  if (selectedAnn && selectedAnn.kind === 'image') {
+  // In preview mode, always fall through to the read-only list view below.
+  if (!previewMode && selectedAnn && selectedAnn.kind === 'image') {
     return (
       <aside className="properties-panel">
         <div className="properties-panel__header">
@@ -320,7 +324,7 @@ export default function PropertiesPanel() {
     );
   }
 
-  // ── List view (no annotation selected) ──────────────────────────────────
+  // ── List view (no annotation selected, or preview mode) ─────────────────
   return (
     <aside className="properties-panel">
       <div className="properties-panel__header">
@@ -364,18 +368,20 @@ export default function PropertiesPanel() {
                   </span>
                 </div>
 
-                <div
-                  className="pp-item__actions"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    className="pp-item__delete-btn"
-                    title="Delete annotation"
-                    onClick={() => handleDelete(ann.id)}
+                {!previewMode && (
+                  <div
+                    className="pp-item__actions"
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    Delete
-                  </button>
-                </div>
+                    <button
+                      className="pp-item__delete-btn"
+                      title="Delete annotation"
+                      onClick={() => handleDelete(ann.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                )}
               </li>
             );
           })}

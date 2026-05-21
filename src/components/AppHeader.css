@@ -61,6 +61,24 @@
   flex-shrink: 0;
 }
 
+/* ── Preview mode indicator badge ────────────────────────────────────────── */
+.app-header__preview-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--c-accent-bg);
+  color: var(--c-accent);
+  border: 1px solid var(--c-accent-border);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: help;
+}
+
 /* ── PDF-too-large warning badge ──────────────────────────────────────────── */
 .app-header__warn-badge {
   display: inline-flex;

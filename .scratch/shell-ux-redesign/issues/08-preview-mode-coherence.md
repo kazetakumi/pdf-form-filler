@@ -1,6 +1,6 @@
 # 08 — Preview mode coherence
 
-Status: needs-triage
+Status: closed
 
 ## Parent
 

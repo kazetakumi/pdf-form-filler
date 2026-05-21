@@ -55,6 +55,18 @@
   border-color: var(--c-accent);
 }
 
+/* Preview mode — visually dimmed but still clickable (click exits preview + activates tool) */
+.vtoolbar-btn--preview-dim {
+  opacity: 0.4;
+}
+
+.vtoolbar-btn--preview-dim:hover:not(:disabled) {
+  opacity: 0.8;
+  background: var(--c-bg);
+  border-color: var(--c-border-strong);
+  color: var(--c-text);
+}
+
 .vtoolbar-btn__icon {
   pointer-events: none;
   user-select: none;

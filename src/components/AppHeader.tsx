@@ -131,6 +131,12 @@ export default function AppHeader({
 
         <div className="app-header__separator" />
 
+        {previewMode && (
+          <span className="app-header__preview-badge" title="Preview mode — press Escape or click Preview to exit">
+            Preview
+          </span>
+        )}
+
         <button
           className={`app-header-btn${previewMode ? ' app-header-btn--active' : ''}`}
           onClick={togglePreviewMode}
